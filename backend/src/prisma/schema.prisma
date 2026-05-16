@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model DeliveryNote {
+  id          Int       @id @default(autoincrement())
+  noteNumber  String    @unique
+  date        DateTime  @default(now())
+  customer    String
+  address     String?
+  phone       String?
+  items       DeliveryItem[]
+  totalAmount Float
+  version     Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Sequence {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique // e.g., "DN-20260307"
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model DeliveryItem {
+  id             Int          @id @default(autoincrement())
+  deliveryNoteId Int
+  deliveryNote   DeliveryNote @relation(fields: [deliveryNoteId], references: [id], onDelete: Cascade)
+  productName    String
+  spec           String?
+  quantity       Int
+  unit           String?
+  price          Float
+  amount         Float
+}
